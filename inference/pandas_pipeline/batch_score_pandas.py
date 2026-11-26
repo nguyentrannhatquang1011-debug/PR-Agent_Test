@@ -11,7 +11,7 @@ import pandas as pd
 import trino
 from feast import FeatureStore
 
-FEATURE_COLS: List[str] = ["tx_count_30d", "total_spend_30d"]
+FEATURE_COLS: List[str] = ["tx_count_30d", "total_spend_30d", "avg_30d_spend"]
 
 
 def fetch_active_customers(as_of_date: str) -> pd.DataFrame:
@@ -56,7 +56,8 @@ def score_batch_pandas(as_of_date: str, model_uri: str) -> str:
     ).to_df()
 
     model = mlflow.pyfunc.load_model(model_uri)
-    x_infer = features_df[FEATURE_COLS].fillna(0.0)
+    x_infer = features_df[FEATURE_COLS].fillna(0.0).copy()
+    x_infer["avg_30d_spend"] = x_infer["avg_30d_spend"].clip(lower=0.0, upper=10000.0)
 
     scored_df = pd.DataFrame(
         {

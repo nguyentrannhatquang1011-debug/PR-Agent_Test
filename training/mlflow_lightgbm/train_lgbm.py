@@ -11,7 +11,7 @@ from feast import FeatureStore
 from mlflow.models import infer_signature
 from sklearn.metrics import roc_auc_score
 
-FEATURE_COLS = ["tx_count_30d", "total_spend_30d"]
+FEATURE_COLS = ["tx_count_30d", "total_spend_30d", "avg_30d_spend"]
 TARGET_COL = "is_churn"
 MODEL_NAME = "customer_churn_lgbm"
 
@@ -75,6 +75,9 @@ def train_and_register(entity_df: pd.DataFrame) -> str:
         val_preds = model.predict_proba(x_val)[:, 1]
         val_auc = roc_auc_score(y_val, val_preds)
         mlflow.log_metric("val_auc", float(val_auc))
+
+        importance = dict(zip(FEATURE_COLS, model.feature_importances_.tolist()))
+        mlflow.log_dict(importance, "feature_importance.json")
 
         signature = infer_signature(x_train, model.predict_proba(x_train)[:, 1])
         mlflow.lightgbm.log_model(
