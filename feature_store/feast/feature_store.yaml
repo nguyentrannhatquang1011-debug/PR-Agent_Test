@@ -1,0 +1,15 @@
+project: lakehouse_ml_platform
+provider: local
+registry:
+  path: s3://lakehouse/feast/registry.db
+  s3_endpoint_url: http://minio.ml-platform.svc.cluster.local:9000
+offline_store:
+  type: trino
+  host: trino.ml-platform.svc.cluster.local
+  port: 8080
+  catalog: iceberg
+  dataset: features
+online_store:
+  type: redis
+  connection_string: "redis.ml-platform.svc.cluster.local:6379"
+entity_key_serialization_version: 2

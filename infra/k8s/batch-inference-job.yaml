@@ -1,0 +1,58 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: batch-inference-pandas
+  namespace: ml-platform
+  labels:
+    app: batch-inference
+    tier: ml
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 3600
+      template:
+        metadata:
+          labels:
+            app: batch-inference
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: batch-scorer
+              image: ghcr.io/company/ml-inference:1.4.2
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "inference.pandas_pipeline.batch_score_pandas"]
+              envFrom:
+                - configMapRef:
+                    name: ml-platform-config
+                - secretRef:
+                    name: ml-platform-secrets
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: "500m"
+                  memory: "1Gi"
+                limits:
+                  cpu: "2"
+                  memory: "4Gi"
+              volumeMounts:
+                - name: tmp-dir
+                  mountPath: /tmp
+          volumes:
+            - name: tmp-dir
+              emptyDir: {}

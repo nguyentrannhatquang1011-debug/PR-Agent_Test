@@ -1,0 +1,21 @@
+name: "lakehouse_features"
+version: "1.0.0"
+config-version: 2
+
+profile: "trino_iceberg"
+
+model-paths: ["models"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  lakehouse_features:
+    staging:
+      +materialized: incremental
+      +on_schema_change: "append_new_columns"
+    marts:
+      +materialized: incremental
+      +incremental_strategy: "merge"
+      +properties:
+        format: "'PARQUET'"

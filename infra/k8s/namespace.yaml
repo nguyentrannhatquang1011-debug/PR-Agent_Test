@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ml-platform
+  labels:
+    app.kubernetes.io/part-of: lakehouse-ml-platform
+    pod-security.kubernetes.io/enforce: restricted

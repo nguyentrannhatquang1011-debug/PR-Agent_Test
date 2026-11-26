@@ -1,0 +1,15 @@
+# Example dbt profile for Trino + Iceberg (never commit real passwords)
+trino_iceberg:
+  target: prod
+  outputs:
+    prod:
+      type: trino
+      method: ldap
+      user: "{{ env_var('TRINO_USER') }}"
+      password: "{{ env_var('TRINO_PASSWORD') }}"
+      host: "{{ env_var('TRINO_HOST') }}"
+      port: "{{ env_var('TRINO_PORT', 8080) | int }}"
+      catalog: "{{ env_var('TRINO_CATALOG', 'iceberg') }}"
+      schema: "{{ env_var('TRINO_SCHEMA', 'features') }}"
+      threads: 4
+      http_scheme: https

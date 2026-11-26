@@ -1,0 +1,48 @@
+# PR-Agent Repository Configuration
+# Must exist on the default branch (main) before opening Pull Requests.
+
+[config]
+# Google Gemini via AI Studio (Free Tier friendly)
+model = "gemini/gemini-3.8-flash"
+fallback_models = ["gemini/gemini-3.8-flash"]
+response_language = "en-US"
+publish_output_progress = true
+
+[github_action_config]
+auto_describe = true
+auto_review = true
+auto_improve = false
+
+[pr_description]
+publish_labels = true
+add_original_user_description = true
+generate_ai_title = false
+
+[pr_reviewer]
+require_score_review = true
+require_tests_review = true
+require_security_review = true
+require_estimate_effort_to_review = true
+num_max_findings = 6
+extra_instructions = """
+This repository is a Data & ML Lakehouse platform using:
+- Kubernetes (K8s) for infrastructure and workloads
+- MinIO (S3-compatible) + Apache Iceberg for lakehouse storage
+- dbt + Trino for feature engineering and querying
+- Feast as the Feature Store
+- MLflow + LightGBM for model training and registry
+- pandas (small/medium) and PySpark (large) for batch inference
+- Apache Airflow (KubernetesPodOperator) for orchestration
+
+When reviewing PRs, pay special attention to:
+1. Security: hardcoded secrets/credentials, SQL injection, overly permissive K8s RBAC, root/privileged containers.
+2. Kubernetes: missing CPU/memory requests/limits, mutable ':latest' tags, missing liveness/readiness probes.
+3. Lakehouse (MinIO/Iceberg/Trino/dbt): missing S3 path-style access for MinIO, full table scans in incremental dbt models, small-file explosions, high-cardinality partitioning, Cartesian joins, missing dbt tests.
+4. ML & Feature Store (Feast/MLflow/LightGBM): point-in-time data leakage, train/test target leakage, entity join key or dtype mismatches, unclosed MLflow runs, objective/metric mismatches.
+5. Data Processing & Orchestration (pandas/PySpark/Airflow): PySpark driver OOM (.collect()), repartition(1), Python UDFs, pandas chained indexing / .iterrows() / NaN/zero-division bugs, Airflow top-level DB calls at DAG parse time, dynamic start_date, and cross-stack schema/column mismatches.
+"""
+
+[pr_code_suggestions]
+# Available on-demand when you comment `/improve` on a PR
+num_code_suggestions = 4
+commitable_code_suggestions = true
