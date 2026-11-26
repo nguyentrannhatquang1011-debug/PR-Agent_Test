@@ -24,6 +24,7 @@ SELECT
     customer_id,
     COUNT(*) AS tx_count_30d,
     COALESCE(SUM(amount_usd), 0.0) AS total_spend_30d,
+    COALESCE(SUM(amount_usd) / NULLIF(COUNT(*), 0), 0.0) AS avg_30d_spend,
     MAX(event_timestamp) AS feature_timestamp
 FROM tx
 GROUP BY customer_id

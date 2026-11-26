@@ -36,6 +36,9 @@ models:
       - name: total_spend_30d
         tests:
           - not_null
+      - name: avg_30d_spend
+        tests:
+          - not_null
       - name: feature_timestamp
         tests:
           - not_null
