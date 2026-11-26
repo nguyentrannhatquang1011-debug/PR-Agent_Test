@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: feast-materialize-hourly
+  namespace: ml-platform
+spec:
+  schedule: "0 * * * *"
+  concurrencyPolicy: Allow
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Always
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+          containers:
+            - name: feast-materialize
+              image: ghcr.io/company/feast-runner:0.40.1
+              command: ["feast", "materialize-incremental", "now"]
+              envFrom:
+                - configMapRef:
+                    name: ml-platform-config
+                - secretRef:
+                    name: ml-platform-secrets
+              resources:
+                requests:
+                  cpu: "500m"
+                  memory: "512Mi"
+                limits:
+                  cpu: "1"
+                  memory: "128Mi"

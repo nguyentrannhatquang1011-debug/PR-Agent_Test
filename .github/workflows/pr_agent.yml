@@ -8,8 +8,13 @@ on:
 
 jobs:
   pr_agent_job:
-    # Prevent infinite loops by ignoring events triggered by bots
-    if: ${{ github.event.sender.type != 'Bot' }}
+    # Run on PR events, or on PR comments that start with '/' (ignore bots and non-command comments)
+    if: >-
+      github.event.sender.type != 'Bot' &&
+      (
+        github.event_name == 'pull_request' ||
+        (github.event.issue.pull_request && startsWith(github.event.comment.body, '/'))
+      )
     runs-on: ubuntu-latest
     name: Run PR-Agent on PRs and Comments
 
