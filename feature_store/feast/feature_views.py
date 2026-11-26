@@ -21,6 +21,7 @@ customer_behavior_fv = FeatureView(
     schema=[
         Field(name="tx_count_30d", dtype=Int64),
         Field(name="total_spend_30d", dtype=Float32),
+        Field(name="avg_30d_spend", dtype=Float32),
     ],
     online=True,
     source=customer_features_source,
