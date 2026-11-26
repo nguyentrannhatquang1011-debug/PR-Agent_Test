@@ -23,7 +23,7 @@ require_score_review = true
 require_tests_review = true
 require_security_review = true
 require_estimate_effort_to_review = true
-num_max_findings = 6
+num_max_findings = 12
 extra_instructions = """
 This repository is a Data & ML Lakehouse platform using:
 - Kubernetes (K8s) for infrastructure and workloads
