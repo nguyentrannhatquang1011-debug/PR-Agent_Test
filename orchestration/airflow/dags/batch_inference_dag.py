@@ -52,6 +52,17 @@ with DAG(
         get_logs=True,
     )
 
+    train_churn_model = KubernetesPodOperator(
+        task_id="train_churn_lgbm_model",
+        name="train-churn-lgbm",
+        namespace="ml-platform",
+        image="ghcr.io/company/ml-training:1.4.2",
+        cmds=["python", "-m", "training.mlflow_lightgbm.train_lgbm"],
+        env_from=ENV_FROM_SOURCES,
+        is_delete_operator_pod=True,
+        get_logs=True,
+    )
+
     pandas_batch_inference = KubernetesPodOperator(
         task_id="pandas_batch_inference",
         name="pandas-batch-inference",
@@ -69,4 +80,4 @@ with DAG(
         get_logs=True,
     )
 
-    run_dbt_features >> feast_materialize >> pandas_batch_inference
+    run_dbt_features >> feast_materialize >> train_churn_model >> pandas_batch_inference
